@@ -4,7 +4,7 @@ use warnings;
 use Getopt::Long qw(GetOptions);
 use Pod::Usage qw(pod2usage);
 
-our $VERSION = '1.23';
+our $VERSION = '1.25';
 
 my %clock = (
     asparagus => [ 'Acme::Time::Asparagus', 'veggietime' ],
@@ -30,6 +30,10 @@ my ( $class, $forward ) = @$entry;
 eval "require $class; 1" or die $@;
 
 my @args = @ARGV ? @ARGV : (undef);
+
+# veggietime -r Carrot past Onion (no quotes) is one phrase, not three.
+@args = ( join ' ', @ARGV )
+    if $reverse && @ARGV > 1 && !grep {/\s/} @ARGV;
 my $status = 0;
 for my $arg (@args) {
     my $answer = eval {
@@ -76,6 +80,9 @@ or C<donut>.
 
 Turn vegetables back into a time. The answer uses a twelve-hour face, so
 it cannot say morning from evening.
+
+The quotes are optional for one phrase: C<veggietime -r Carrot past Onion>
+works too. To read several phrases at once, quote each one.
 
 =item B<-h>, B<--help>
 

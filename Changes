@@ -71,3 +71,7 @@ Revision history for Perl extension Acme::Time::Asparagus.
 1.24  2026-12-17
     - The repository and bug tracker links point at the new
       rbowen/acme-time-asparagus repository.
+
+1.25  2026-12-17
+    - veggietime -r reads an unquoted phrase as one phrase, so
+      "veggietime -r Carrot past Onion" works without quotes.

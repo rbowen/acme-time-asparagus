@@ -59,6 +59,16 @@ $r = run( '-c', 'turnip', '1:00' );
 is( $r->{status}, 2, 'unknown clock exits 2' );
 like( $r->{stderr}, qr/Unknown clock 'turnip'/, 'and says so' );
 
+$r = run( '-r', 'Carrot', 'past', 'Onion' );
+is( $r->{stdout}, "8:15\n", '--reverse with the phrase unquoted' );
+is( $r->{status}, 0, '--reverse unquoted: exit 0' );
+
+$r = run( '-r', 'Carrot past Onion', 'Cabbage' );
+is( $r->{stdout}, "8:15\n12:00\n", '--reverse with two quoted phrases' );
+
+$r = run( '-r', 'Carrot', 'Cabbage' );
+like( $r->{stderr}, qr/veggietime:/, '--reverse unquoted words that are not one phrase is an error' );
+
 $r = run('-h');
 like( $r->{stdout} . $r->{stderr}, qr/veggietime/, '--help prints usage' );
 
