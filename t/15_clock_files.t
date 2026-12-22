@@ -7,7 +7,7 @@ use File::Temp qw(tempdir);
 # Every clock is a JSON file in lib/Acme/Time/Clock. Each one must load,
 # and a broken file must be turned away with a message that says why.
 
-my $have = eval { require Acme::Time::Clock; 1 };
+use Acme::Time::Clock ();
 
 # How many hours a clock has, or 0 if it is not a clock.
 sub nhours { my $h = eval { $_[0]->hours }; return ref $h ? scalar @$h : 0 }
@@ -16,8 +16,7 @@ open( my $mf, '<', 'MANIFEST' ) or die "MANIFEST: $!";
 my %manifest = map { /^(\S+)/ ? ( $1 => 1 ) : () } <$mf>;
 close $mf;
 
-TODO: {
-    local $TODO = 'Acme::Time::Clock is not written yet (issue #1)' unless $have;
+{
 
     my @files = glob('lib/Acme/Time/Clock/*.json');
     is( scalar @files, 5, 'five clock files' );
@@ -65,6 +64,11 @@ sub clock_json {
 my @bad = (
     [ 'not JSON',          'this is not json',                  qr/is not valid JSON/ ],
     [ 'a list',            '[1,2,3]',                           qr/must hold a JSON object/ ],
+    [ 'null',              'null',                              qr/must hold a JSON object/ ],
+    [ 'empty file',        '',                                  qr/is not valid JSON/ ],
+    [ 'title null',        clock_json( title => 'null' ),       qr/'title' must be text/ ],
+    [ 'title blank',       clock_json( title => '"  "' ),       qr/'title' must be text/ ],
+    [ 'hour null',         clock_json( hours => hours( 'null', @twelve[ 1 .. 11 ] ) ), qr/hour 1 must be text/ ],
     [ 'wrong name',        clock_json( name => '"other"' ),     qr/name 'other' does not match the file name 'bad'/ ],
     [ 'no name',           clock_json( name => undef ),         qr/'name' is missing/ ],
     [ 'no title',          clock_json( title => undef ),        qr/'title' is missing/ ],
@@ -81,12 +85,13 @@ my @bad = (
     [ 'same hour twice',   clock_json( hours => hours( '"Ebi"', '"EBI"', @twelve[ 2 .. 11 ] ) ), qr/'EBI' is on the clock twice/ ],
     [ 'past in an hour',   clock_json( hours => hours( '"Half past"', @twelve[ 1 .. 11 ] ) ), qr/hour 'Half past' has the word 'past' in it/ ],
     [ 'before in an hour', clock_json( hours => hours( '"Before Dawn"', @twelve[ 1 .. 11 ] ) ), qr/hour 'Before Dawn' has the word 'before' in it/ ],
+    [ 'two spaces',        clock_json( hours => hours( '"Long  John"', @twelve[ 1 .. 11 ] ) ), qr/hour 'Long  John' has spaces at the ends or two in a row/ ],
+    [ 'space at the end',  clock_json( hours => hours( '"Cruller "', @twelve[ 1 .. 11 ] ) ), qr/hour 'Cruller ' has spaces/ ],
     [ 'unknown key',       clock_json( colour => '"red"' ),     qr/unknown key 'colour'/ ],
     [ 'url not text',      clock_json( url => '{}' ),           qr/'url' must be text/ ],
 );
 
-TODO: {
-    local $TODO = 'Acme::Time::Clock is not written yet (issue #1)' unless $have;
+{
 
     for my $case (@bad) {
         my ( $what, $text, $message ) = @$case;

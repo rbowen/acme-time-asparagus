@@ -8,7 +8,7 @@ use File::Temp qw(tempdir);
 # A new clock needs nothing but a JSON file in Acme/Time/Clock under a
 # directory on @INC. No module, no change to veggietime.
 
-my $have = eval { require Acme::Time::Clock; 1 };
+use Acme::Time::Clock ();
 
 my $dir   = tempdir( CLEANUP => 1 );
 my $clock = File::Spec->catdir( $dir, 'Acme', 'Time', 'Clock' );
@@ -48,10 +48,18 @@ write_clock( 'README.txt',  "not a clock\n" );
 write_clock( 'Shout.json',  "{}\n" );
 write_clock( 'half-past.json', "{}\n" );
 
-unshift @INC, $dir;
+# A directory that cannot be read is passed over. (Root can read it
+# anyway, which does no harm.)
+my $locked = tempdir( CLEANUP => 1 );
+mkpath( File::Spec->catdir( $locked, 'Acme', 'Time', 'Clock' ) );
+chmod 0000, File::Spec->catdir( $locked, 'Acme', 'Time', 'Clock' );
 
-TODO: {
-    local $TODO = 'Acme::Time::Clock is not written yet (issue #1)' unless $have;
+# A code reference on @INC is not a directory.
+unshift @INC, $dir, $locked, sub { return };
+
+END { chmod 0755, File::Spec->catdir( $locked, 'Acme', 'Time', 'Clock' ) if $locked }
+
+{
 
     is_deeply( [ eval { Acme::Time::Clock->list } ],
         [qw(asparagus aubergine dimsum donut sushi words)],
@@ -70,8 +78,13 @@ TODO: {
         wordtime('12:00') eq 'Twelve' or die "wrong answer\n";
         1;
     }, 'and exports wordtime' ) or diag $@;
+}
 
-    # veggietime finds it too.
+# veggietime finds it too.
+TODO: {
+    local $TODO = 'veggietime does not read the clock files yet (issue #3)'
+        unless do { open( my $fh, '<', 'bin/veggietime' ) or die $!; local $/; <$fh> =~ /Acme::Time::Clock/ };
+
     my $out = File::Spec->catfile( $dir, 'out' );
     my $pid = fork();
     die "fork: $!" unless defined $pid;

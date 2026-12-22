@@ -6,6 +6,13 @@ use File::Spec;
 # Run bin/veggietime in a child perl and look at what it prints.
 my $script = File::Spec->catfile( 'bin', 'veggietime' );
 
+# Until issue #3 is done, the script has its own list of clocks.
+sub script_reads_clock_files {
+    open( my $fh, '<', $script ) or die "$script: $!";
+    local $/;
+    return <$fh> =~ /Acme::Time::Clock/;
+}
+
 sub run {
     my @args = @_;
     my $out  = File::Spec->catfile( File::Spec->tmpdir, "veggie-$$.out" );
@@ -71,7 +78,7 @@ like( $r->{stderr}, qr/veggietime:/, '--reverse unquoted words that are not one 
 
 TODO: {
     local $TODO = 'veggietime does not read the clock files yet (issue #3)'
-        unless eval { require Acme::Time::Clock; 1 };
+        unless script_reads_clock_files();
 
     $r = run( '-c', 'sushi', '5:38' );
     is( $r->{stdout}, "Tekka before Tamago\n", '--clock sushi, a clock with no module' );

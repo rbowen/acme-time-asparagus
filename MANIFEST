@@ -6,6 +6,12 @@ README
 bin/veggietime
 lib/Acme/Time/Asparagus.pm
 lib/Acme/Time/Aubergine.pm
+lib/Acme/Time/Clock.pm
+lib/Acme/Time/Clock/asparagus.json
+lib/Acme/Time/Clock/aubergine.json
+lib/Acme/Time/Clock/dimsum.json
+lib/Acme/Time/Clock/donut.json
+lib/Acme/Time/Clock/sushi.json
 lib/Acme/Time/DimSum.pm
 lib/Acme/Time/Donut.pm
 lib/Acme/Time/FooClock.pm

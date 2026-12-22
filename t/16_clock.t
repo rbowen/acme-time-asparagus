@@ -9,13 +9,12 @@ use Acme::Time::Donut     ();
 
 # Acme::Time::Clock reads any clock from its data file.
 
-my $have = eval { require Acme::Time::Clock; 1 };
+use Acme::Time::Clock ();
 
 # How many hours a clock has, or 0 if it is not a clock.
 sub nhours { my $h = eval { $_[0]->hours }; return ref $h ? scalar @$h : 0 }
 
-TODO: {
-    local $TODO = 'Acme::Time::Clock is not written yet (issue #1)' unless $have;
+{
 
     my $sushi = eval { Acme::Time::Clock->new('sushi') };
     ok( $sushi, 'new() finds the sushi clock' ) or diag $@;
@@ -87,15 +86,16 @@ TODO: {
     like( $@, qr/No clock named 'turnip'\. The clocks are: asparagus, aubergine, dimsum, donut, sushi/,
         'and lists the clocks' );
     like( $@, qr/ at \S*16_clock\.t line \d+/, 'and blames the caller' );
-    ok( !eval { Acme::Time::Clock->new(); 1 }, 'no name croaks' );
-    like( $@, qr/new\(\) needs a clock name/, 'and says so' );
+    for my $no ( undef, '', [] ) {
+        ok( !eval { Acme::Time::Clock->new($no); 1 }, 'no name croaks' );
+        like( $@, qr/new\(\) needs a clock name/, 'and says so' );
+    }
     ok( !eval { Acme::Time::Clock->new('../etc/passwd'); 1 }, 'a path is not a clock name' );
     like( $@, qr/No clock named/, 'and is not looked for' );
 }
 
 # use Acme::Time::Clock 'name' exports that clock's function.
-TODO: {
-    local $TODO = 'Acme::Time::Clock is not written yet (issue #1)' unless $have;
+{
 
     ok( eval q{
         package Sushi::Eater;
