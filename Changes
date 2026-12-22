@@ -94,3 +94,8 @@ Revision history for Perl extension Acme::Time::Asparagus.
     - Acme::Time::FooClock works as before for modules written the old
       way.
     - JSON::PP (part of Perl since 5.14) is now required.
+
+1.28  2026-12-22
+    - Acme::Time::Asparagus, Aubergine, DimSum and Donut get their twelve
+      names from their data files. Their functions, exports, $times and
+      jokes are unchanged, and so are their tests. (issue #2)
