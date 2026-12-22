@@ -2,7 +2,7 @@ package Acme::Time::Asparagus;
 use strict;
 use warnings;
 
-our $VERSION = '1.28';
+our $VERSION = '1.29';
 
 BEGIN {
     use Exporter();

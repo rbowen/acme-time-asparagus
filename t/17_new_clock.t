@@ -81,9 +81,7 @@ END { chmod 0755, File::Spec->catdir( $locked, 'Acme', 'Time', 'Clock' ) if $loc
 }
 
 # veggietime finds it too.
-TODO: {
-    local $TODO = 'veggietime does not read the clock files yet (issue #3)'
-        unless do { open( my $fh, '<', 'bin/veggietime' ) or die $!; local $/; <$fh> =~ /Acme::Time::Clock/ };
+{
 
     my $out = File::Spec->catfile( $dir, 'out' );
     my $pid = fork();

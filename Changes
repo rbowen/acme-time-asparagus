@@ -99,3 +99,8 @@ Revision history for Perl extension Acme::Time::Asparagus.
     - Acme::Time::Asparagus, Aubergine, DimSum and Donut get their twelve
       names from their data files. Their functions, exports, $times and
       jokes are unchanged, and so are their tests. (issue #2)
+
+1.29  2026-12-22
+    - veggietime gets its clocks from the data files, so -c works with
+      any installed clock, including sushi and ones you add yourself.
+      New -l (--list) prints each clock and its title. (issue #3)
