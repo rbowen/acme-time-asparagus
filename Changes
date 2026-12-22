@@ -75,3 +75,9 @@ Revision history for Perl extension Acme::Time::Asparagus.
 1.25  2026-12-17
     - veggietime -r reads an unquoted phrase as one phrase, so
       "veggietime -r Carrot past Onion" works without quotes.
+
+1.26  2026-12-22
+    - Tests, written first and marked TODO, for clocks as data files:
+      Acme::Time::Clock (issue #1), the modules reading their hours from
+      the files (#2), veggietime finding clocks from the files (#3), and
+      the sushi clock as a data file with no module (#4).
